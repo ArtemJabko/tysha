@@ -89,6 +89,7 @@ class MainActivity : AppCompatActivity() {
                     onSelectRegion = viewModel::selectRegion,
                     onToggleWatchedRegion = viewModel::toggleWatchedRegion,
                     onSetPrimaryRegion = viewModel::setPrimaryRegion,
+                    onCompleteOnboarding = viewModel::completeOnboarding,
                     onRefresh = viewModel::refresh,
                     onSelectStatsPeriodDays = viewModel::setStatsPeriodDays,
                     onThemeModeChange = viewModel::setThemeMode,

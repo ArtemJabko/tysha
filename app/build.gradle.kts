@@ -26,6 +26,21 @@ val releaseKeystoreFile = releaseStoreFilePath?.let { path ->
     val f = file(path)
     if (f.isAbsolute) f else rootProject.file(path)
 }
+
+val secretsPropsFile = rootProject.file("secrets.properties")
+val secretsProps = Properties().apply {
+    if (secretsPropsFile.isFile) {
+        secretsPropsFile.inputStream().use { load(it) }
+    }
+}
+val alertsInUaToken = (
+    secretsProps.getProperty("ALERTS_IN_UA_TOKEN")?.takeIf { it.isNotBlank() }
+        ?: System.getenv("TYSHA_ALERTS_IN_UA_TOKEN")?.takeIf { it.isNotBlank() }
+        ?: ""
+).trim()
+val escapedAlertsInUaToken = alertsInUaToken
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
 val hasReleaseSigning = releaseKeystoreFile != null &&
     releaseKeystoreFile.isFile &&
     releaseStorePassword != null &&
@@ -40,8 +55,9 @@ android {
         applicationId = "ua.rienquunreve.tysha"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
+        buildConfigField("String", "ALERTS_IN_UA_TOKEN", "\"$escapedAlertsInUaToken\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }

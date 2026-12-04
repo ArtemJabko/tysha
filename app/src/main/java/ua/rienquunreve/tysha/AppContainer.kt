@@ -1,8 +1,8 @@
 package ua.rienquunreve.tysha
 
 import android.content.Context
-import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
+import ua.rienquunreve.tysha.BuildConfig
 import ua.rienquunreve.tysha.data.db.AlertsDao
 import ua.rienquunreve.tysha.data.db.TyshaDatabase
 import ua.rienquunreve.tysha.data.prefs.SettingsRepository
@@ -45,10 +45,7 @@ class AppContainer(context: Context) {
     val alertsInUaProvider: AlertsInUaProvider by lazy {
         AlertsInUaProvider(
             client = httpClient,
-            tokenProvider = {
-                settingsRepository.peekCachedToken()
-                    ?: runBlocking { settingsRepository.current().alertsInUaToken }
-            }
+            tokenProvider = { BuildConfig.ALERTS_IN_UA_TOKEN }
         )
     }
 

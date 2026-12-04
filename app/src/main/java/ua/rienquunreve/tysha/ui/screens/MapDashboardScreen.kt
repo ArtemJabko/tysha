@@ -125,7 +125,9 @@ fun MapDashboardScreen(
     onSelectRegion: (String) -> Unit,
     onToggleWatch: (String) -> Unit,
     onRefresh: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    primaryRegionId: String = UkraineRegions.DEFAULT_REGION_ID,
+    primaryDistrict: String = ""
 ) {
     val tyshaColors = TyshaTheme.colors
     val pullToRefreshState = rememberPullToRefreshState()
@@ -204,6 +206,8 @@ fun MapDashboardScreen(
                     selectedRegion = selectedRegion,
                     selectedStatus = selectedStatus,
                     snapshot = snapshot,
+                    primaryRegionId = primaryRegionId,
+                    primaryDistrict = primaryDistrict,
                     languageTag = languageTag,
                     referenceNowMs = referenceNowMs,
                     isRefreshing = isRefreshing,
@@ -286,6 +290,8 @@ private fun StatusSummaryPill(
     selectedRegion: UaRegion,
     selectedStatus: RegionAlertStatus,
     snapshot: AlertsSnapshot?,
+    primaryRegionId: String,
+    primaryDistrict: String,
     languageTag: String,
     referenceNowMs: Long,
     isRefreshing: Boolean,
@@ -294,7 +300,12 @@ private fun StatusSummaryPill(
 ) {
     val tyshaColors = TyshaTheme.colors
     val palette = statePaletteFor(tyshaColors, selectedStatus.state)
-    val regionName = selectedRegion.localizedName(languageTag)
+    val baseRegionName = selectedRegion.localizedName(languageTag)
+    val regionName = if (selectedRegion.id == primaryRegionId && primaryDistrict.isNotBlank()) {
+        "$baseRegionName · $primaryDistrict"
+    } else {
+        baseRegionName
+    }
     val durationText = formatElapsedDurationOrNull(
         changedAtMs = selectedStatus.changedAtMs,
         referenceNowMs = referenceNowMs

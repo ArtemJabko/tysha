@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import ua.rienquunreve.tysha.BuildConfig
 import ua.rienquunreve.tysha.domain.model.AlertHistoryEvent
 import ua.rienquunreve.tysha.domain.model.AlertState
 import ua.rienquunreve.tysha.domain.model.AlertsSnapshot
@@ -175,6 +176,14 @@ class UbillingAlertsProvider(
                 )
             }
 
+            // Ubilling omits AR Crimea while still reporting Sevastopol; mirror Sevastopol
+            // onto Crimea so the map does not falsely show Crimea as clear during an alert.
+            if (!statusMap.containsKey("crimea")) {
+                statusMap["sevastopol"]?.let { sevastopolStatus ->
+                    statusMap["crimea"] = sevastopolStatus.copy(regionId = "crimea")
+                }
+            }
+
             for (region in UkraineRegions.all) {
                 if (!statusMap.containsKey(region.id)) {
                     statusMap[region.id] = RegionAlertStatus(
@@ -211,7 +220,7 @@ class UbillingAlertsProvider(
 
 class AlertsInUaProvider(
     private val client: OkHttpClient,
-    private val tokenProvider: () -> String,
+    private val tokenProvider: () -> String = { BuildConfig.ALERTS_IN_UA_TOKEN },
     private val baseUrl: String = DEFAULT_BASE_URL,
     private val clockMs: () -> Long = System::currentTimeMillis
 ) : AlertsProvider {

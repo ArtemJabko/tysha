@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,7 +36,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -55,6 +60,7 @@ import ua.rienquunreve.tysha.domain.model.ThemeMode
 import ua.rienquunreve.tysha.ui.screens.MapDashboardScreen
 import ua.rienquunreve.tysha.ui.screens.SettingsScreen
 import ua.rienquunreve.tysha.ui.screens.StatsHistoryScreen
+import ua.rienquunreve.tysha.ui.screens.TyshaOnboardingScreen
 import ua.rienquunreve.tysha.ui.theme.TyshaTheme
 
 private const val RESUME_STALE_REFRESH_MS = 120_000L
@@ -92,7 +98,7 @@ fun TyshaAppRoot(
     onConsumePendingRegion: () -> Unit,
     onSelectRegion: (String) -> Unit,
     onToggleWatchedRegion: (String) -> Unit,
-    onSetPrimaryRegion: (String) -> Unit,
+    onSetPrimaryRegion: (String) -> Unit = {},
     onRefresh: () -> Unit,
     onSelectStatsPeriodDays: (Int) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
@@ -102,12 +108,37 @@ fun TyshaAppRoot(
     onNightHoursChange: (Int, Int) -> Unit,
     onLoudForPrimaryAtNightChange: (Boolean) -> Unit,
     onPollIntervalChange: (Int) -> Unit,
-    onAlertsInUaTokenChange: (String) -> Unit,
+    onAlertsInUaTokenChange: (String) -> Unit = {},
     onDemoModeChange: (Boolean) -> Unit,
     onClearError: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCompleteOnboarding: (String, String) -> Unit = { _, _ -> }
 ) {
     val colors = TyshaTheme.colors
+    var showLocationPicker by rememberSaveable { mutableStateOf(false) }
+
+    if (!uiState.settingsLoaded) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+        )
+        return
+    }
+
+    if (!uiState.settings.onboardingCompleted) {
+        TyshaOnboardingScreen(
+            initialRegionId = uiState.settings.primaryRegionId,
+            initialDistrict = uiState.settings.primaryDistrict,
+            isEditMode = false,
+            onComplete = { regionId, district ->
+                onCompleteOnboarding(regionId, district)
+                showLocationPicker = false
+            }
+        )
+        return
+    }
+
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
     val retryLabel = stringResource(R.string.tysha_action_retry)
@@ -175,8 +206,9 @@ fun TyshaAppRoot(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
+    Box(modifier = modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = {
@@ -265,7 +297,9 @@ fun TyshaAppRoot(
                     quietNightActive = uiState.isQuietNightActive,
                     onSelectRegion = onSelectRegion,
                     onToggleWatch = onToggleWatchedRegion,
-                    onRefresh = onRefresh
+                    onRefresh = onRefresh,
+                    primaryRegionId = uiState.settings.primaryRegionId,
+                    primaryDistrict = uiState.primaryDistrict
                 )
             }
 
@@ -283,16 +317,29 @@ fun TyshaAppRoot(
                     onThemeModeChange = onThemeModeChange,
                     onDynamicColorsChange = onDynamicColorsChange,
                     onToggleWatchedRegion = onToggleWatchedRegion,
-                    onSetPrimaryRegion = onSetPrimaryRegion,
+                    onChangeRegionAndDistrict = { showLocationPicker = true },
                     onNotificationsEnabledChange = onNotificationsEnabledChange,
                     onQuietNightModeChange = onQuietNightModeChange,
                     onNightHoursChange = onNightHoursChange,
                     onLoudForPrimaryAtNightChange = onLoudForPrimaryAtNightChange,
                     onPollIntervalChange = onPollIntervalChange,
-                    onAlertsInUaTokenChange = onAlertsInUaTokenChange,
                     onDemoModeChange = onDemoModeChange
                 )
             }
+        }
+    }
+
+        if (showLocationPicker) {
+            TyshaOnboardingScreen(
+                initialRegionId = uiState.settings.primaryRegionId,
+                initialDistrict = uiState.settings.primaryDistrict,
+                isEditMode = true,
+                onComplete = { regionId, district ->
+                    onCompleteOnboarding(regionId, district)
+                    showLocationPicker = false
+                },
+                onCancel = { showLocationPicker = false }
+            )
         }
     }
 }

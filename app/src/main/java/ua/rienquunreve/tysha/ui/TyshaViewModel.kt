@@ -37,6 +37,7 @@ data class TyshaUiState(
     val mapData: MapPolygonData,
     val snapshot: AlertsSnapshot? = null,
     val settings: AppSettings = AppSettings(),
+    val settingsLoaded: Boolean = false,
     val watchedRegions: List<UaRegion> = listOfNotNull(
         UkraineRegions.findById(UkraineRegions.DEFAULT_REGION_ID)
     ),
@@ -61,6 +62,9 @@ data class TyshaUiState(
     val primaryRegion: UaRegion
         get() = UkraineRegions.findById(settings.primaryRegionId)
             ?: UkraineRegions.all.first()
+
+    val primaryDistrict: String
+        get() = settings.primaryDistrict
 
     val selectedRegionStatus: RegionAlertStatus
         get() = snapshot?.statusFor(selectedRegionId)
@@ -163,6 +167,7 @@ class TyshaViewModel(
             mapData = mapData,
             snapshot = snapshot,
             settings = settings,
+            settingsLoaded = true,
             watchedRegions = buildWatchedRegions(settings),
             selectedRegionId = meta.selectedRegionId,
             statsPeriodDays = meta.statsPeriodDays,
@@ -200,6 +205,14 @@ class TyshaViewModel(
         _explicitSelectedRegionId.value = regionId
         viewModelScope.launch {
             settingsRepository.setPrimaryRegion(regionId)
+        }
+    }
+
+    fun completeOnboarding(regionId: String, district: String) {
+        if (UkraineRegions.findById(regionId) == null) return
+        _explicitSelectedRegionId.value = regionId
+        viewModelScope.launch {
+            settingsRepository.completeOnboarding(regionId, district)
         }
     }
 

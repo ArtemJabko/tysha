@@ -27,33 +27,22 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -79,15 +68,12 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
+import ua.rienquunreve.tysha.BuildConfig
 import ua.rienquunreve.tysha.R
 import ua.rienquunreve.tysha.domain.model.ThemeMode
 import ua.rienquunreve.tysha.domain.model.UaRegion
@@ -96,7 +82,6 @@ import ua.rienquunreve.tysha.ui.TyshaUiState
 import ua.rienquunreve.tysha.ui.theme.TyshaTheme
 import java.util.Locale
 
-private const val DEVS_ALERTS_IN_UA_URL = "https://devs.alerts.in.ua"
 private const val WEBSITE_URL = "https://rienquunreve.com"
 private const val GITHUB_URL = "https://github.com/ArtemJabko/tysha"
 private const val WEBSITE_DISPLAY = "rienquunreve.com"
@@ -113,13 +98,12 @@ fun SettingsScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     onDynamicColorsChange: (Boolean) -> Unit,
     onToggleWatchedRegion: (String) -> Unit,
-    onSetPrimaryRegion: (String) -> Unit,
+    onChangeRegionAndDistrict: () -> Unit,
     onNotificationsEnabledChange: (Boolean) -> Unit,
     onQuietNightModeChange: (Boolean) -> Unit,
     onNightHoursChange: (Int, Int) -> Unit,
     onLoudForPrimaryAtNightChange: (Boolean) -> Unit,
     onPollIntervalChange: (Int) -> Unit,
-    onAlertsInUaTokenChange: (String) -> Unit,
     onDemoModeChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -144,14 +128,8 @@ fun SettingsScreen(
         }
     }
 
-    var showPrimaryDialog by remember { mutableStateOf(false) }
     var showWatchedDialog by remember { mutableStateOf(false) }
     var nightHourPickerTarget by remember { mutableStateOf<NightHourTarget?>(null) }
-
-    var tokenDraft by remember(settings.alertsInUaToken) {
-        mutableStateOf(settings.alertsInUaToken)
-    }
-    var showTokenPlaintext by remember { mutableStateOf(false) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -237,16 +215,76 @@ fun SettingsScreen(
 
         // 2. Regions
         item(key = "section_regions") {
+            val primaryRegionName = uiState.primaryRegion.localizedName(activeLanguageTag)
+            val regionAndDistrictSummary = if (settings.primaryDistrict.isNotBlank()) {
+                "$primaryRegionName · ${settings.primaryDistrict}"
+            } else {
+                primaryRegionName
+            }
+
             SettingsSectionCard(
                 title = stringResource(R.string.tysha_settings_section_regions)
             ) {
-                SettingsNavRow(
-                    title = stringResource(R.string.tysha_settings_primary_region_title),
-                    subtitle = uiState.primaryRegion.localizedName(activeLanguageTag),
-                    leadingIcon = Icons.Rounded.Star,
-                    leadingTint = colors.partialAmber,
-                    onClick = { showPrimaryDialog = true }
-                )
+                Surface(
+                    onClick = onChangeRegionAndDistrict,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = colors.softSurface,
+                    border = BorderStroke(1.dp, colors.hairline)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(colors.alertTerracottaSoft),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.LocationOn,
+                                contentDescription = null,
+                                tint = colors.alertTerracottaInk,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Text(
+                                text = localizedRegionAndDistrictTitle(activeLanguageTag),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = colors.ink
+                            )
+                            Text(
+                                text = regionAndDistrictSummary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.muted,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = colors.cardBg,
+                            border = BorderStroke(1.dp, colors.hairline)
+                        ) {
+                            Text(
+                                text = localizedChangeActionLabel(activeLanguageTag),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.alertTerracottaInk,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            )
+                        }
+                    }
+                }
 
                 HorizontalDivider(color = colors.hairline)
 
@@ -384,14 +422,14 @@ fun SettingsScreen(
             }
         }
 
-        // 4. Data Source, Optional alerts.in.ua Token & Demo Mode
+        // 4. Data Source & Demo Mode
         item(key = "section_data_source") {
+            val hasBuildToken = BuildConfig.ALERTS_IN_UA_TOKEN.isNotBlank()
             val activeSourceName = when {
                 settings.demoMode -> stringResource(R.string.tysha_settings_source_demo)
-                settings.alertsInUaToken.isNotBlank() -> stringResource(R.string.tysha_settings_source_aiu)
+                hasBuildToken -> localizedAiuOfficialSourceLabel(activeLanguageTag)
                 else -> stringResource(R.string.tysha_settings_source_ubilling)
             }
-            val tokenDirty = tokenDraft.trim() != settings.alertsInUaToken
 
             SettingsSectionCard(
                 title = stringResource(R.string.tysha_settings_section_data_source)
@@ -399,7 +437,7 @@ fun SettingsScreen(
                 Surface(
                     color = when {
                         settings.demoMode -> colors.partialAmberSoft
-                        settings.alertsInUaToken.isNotBlank() -> colors.clearSageSoft
+                        hasBuildToken -> colors.clearSageSoft
                         else -> colors.softSurface
                     },
                     shape = RoundedCornerShape(12.dp),
@@ -413,164 +451,10 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.labelLarge,
                         color = when {
                             settings.demoMode -> colors.partialAmberInk
-                            settings.alertsInUaToken.isNotBlank() -> colors.clearSageInk
+                            hasBuildToken -> colors.clearSageInk
                             else -> colors.ink
                         },
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                    )
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Key,
-                            contentDescription = null,
-                            tint = colors.muted,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.tysha_settings_api_token_title),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = colors.ink
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.tysha_settings_api_token_explanation),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.muted
-                    )
-                }
-
-                Surface(
-                    color = colors.partialAmberSoft.copy(alpha = 0.72f),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, colors.partialAmber.copy(alpha = 0.4f))
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Shield,
-                            contentDescription = null,
-                            tint = colors.partialAmberInk,
-                            modifier = Modifier
-                                .padding(top = 1.dp)
-                                .size(18.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.tysha_settings_diia_transparency_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.partialAmberInk
-                        )
-                    }
-                }
-
-                OutlinedTextField(
-                    value = tokenDraft,
-                    onValueChange = { tokenDraft = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    label = {
-                        Text(text = stringResource(R.string.tysha_settings_api_token_label))
-                    },
-                    placeholder = {
-                        Text(text = stringResource(R.string.tysha_settings_api_token_placeholder))
-                    },
-                    visualTransformation = if (showTokenPlaintext) {
-                        VisualTransformation.None
-                    } else {
-                        PasswordVisualTransformation()
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrectEnabled = false,
-                        keyboardType = KeyboardType.Password
-                    ),
-                    trailingIcon = {
-                        IconButton(onClick = { showTokenPlaintext = !showTokenPlaintext }) {
-                            Icon(
-                                imageVector = if (showTokenPlaintext) {
-                                    Icons.Rounded.VisibilityOff
-                                } else {
-                                    Icons.Rounded.Visibility
-                                },
-                                contentDescription = stringResource(
-                                    R.string.tysha_settings_api_token_toggle_visibility
-                                ),
-                                tint = colors.muted
-                            )
-                        }
-                    },
-                    shape = RoundedCornerShape(14.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colors.alertTerracotta,
-                        unfocusedBorderColor = colors.hairline,
-                        focusedLabelColor = colors.alertTerracottaInk,
-                        unfocusedLabelColor = colors.muted,
-                        cursorColor = colors.alertTerracotta,
-                        focusedTextColor = colors.ink,
-                        unfocusedTextColor = colors.ink,
-                        focusedContainerColor = colors.softSurface.copy(alpha = 0.45f),
-                        unfocusedContainerColor = colors.softSurface.copy(alpha = 0.45f)
-                    )
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        onClick = { onAlertsInUaTokenChange(tokenDraft.trim()) },
-                        enabled = tokenDirty,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.alertTerracotta,
-                            contentColor = colors.cardBg,
-                            disabledContainerColor = colors.softSurface,
-                            disabledContentColor = colors.muted
-                        )
-                    ) {
-                        Text(text = stringResource(R.string.tysha_action_save))
-                    }
-
-                    if (tokenDraft.isNotEmpty() || settings.alertsInUaToken.isNotEmpty()) {
-                        OutlinedButton(
-                            onClick = {
-                                tokenDraft = ""
-                                onAlertsInUaTokenChange("")
-                            },
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, colors.hairline),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.ink)
-                        ) {
-                            Text(text = stringResource(R.string.tysha_action_clear))
-                        }
-                    }
-                }
-
-                TextButton(
-                    onClick = { openUrlSafely(DEVS_ALERTS_IN_UA_URL) },
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.tysha_settings_api_token_get_link),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colors.alertTerracottaInk
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                        contentDescription = null,
-                        tint = colors.alertTerracottaInk,
-                        modifier = Modifier.size(15.dp)
                     )
                 }
 
@@ -593,7 +477,7 @@ fun SettingsScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
-                        text = stringResource(R.string.tysha_about_version),
+                        text = "${localizedAppTitle(activeLanguageTag)} v${BuildConfig.VERSION_NAME}",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.ink
@@ -622,19 +506,6 @@ fun SettingsScreen(
                 )
             }
         }
-    }
-
-    if (showPrimaryDialog) {
-        PrimaryRegionPickerDialog(
-            primaryRegionId = settings.primaryRegionId,
-            watchedRegionIds = settings.watchedRegionIds,
-            languageTag = activeLanguageTag,
-            onSelectRegion = { regionId ->
-                onSetPrimaryRegion(regionId)
-                showPrimaryDialog = false
-            },
-            onDismiss = { showPrimaryDialog = false }
-        )
     }
 
     if (showWatchedDialog) {
@@ -953,95 +824,6 @@ private fun AboutLinkRow(
 }
 
 @Composable
-private fun PrimaryRegionPickerDialog(
-    primaryRegionId: String,
-    watchedRegionIds: Set<String>,
-    languageTag: String,
-    onSelectRegion: (String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    val colors = TyshaTheme.colors
-    var searchQuery by remember { mutableStateOf("") }
-
-    val orderedRegions = remember(watchedRegionIds, searchQuery) {
-        val query = searchQuery.trim().lowercase()
-        val watchedFirst = UkraineRegions.all.sortedByDescending { it.id in watchedRegionIds }
-        if (query.isEmpty()) {
-            watchedFirst
-        } else {
-            watchedFirst.filter { region -> matchesRegionQuery(region, query) }
-        }
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = colors.cardBg,
-        titleContentColor = colors.ink,
-        textContentColor = colors.ink,
-        shape = RoundedCornerShape(24.dp),
-        title = {
-            Text(
-                text = stringResource(R.string.tysha_settings_primary_dialog_title),
-                style = MaterialTheme.typography.titleLarge
-            )
-        },
-        text = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                RegionSearchField(
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it }
-                )
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 340.dp)
-                ) {
-                    items(items = orderedRegions, key = { it.id }) { region ->
-                        val isPrimary = region.id == primaryRegionId
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { onSelectRegion(region.id) }
-                                .padding(horizontal = 4.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            RadioButton(
-                                selected = isPrimary,
-                                onClick = { onSelectRegion(region.id) },
-                                colors = RadioButtonDefaults.colors(
-                                    selectedColor = colors.alertTerracotta,
-                                    unselectedColor = colors.muted
-                                )
-                            )
-                            Text(
-                                text = region.localizedName(languageTag),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = if (isPrimary) FontWeight.SemiBold else FontWeight.Normal,
-                                color = colors.ink,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(R.string.tysha_action_cancel),
-                    color = colors.muted
-                )
-            }
-        }
-    )
-}
-
-@Composable
 private fun WatchedRegionsDialog(
     watchedRegionIds: Set<String>,
     primaryRegionId: String,
@@ -1277,3 +1059,26 @@ private fun normalizePollInterval(minutes: Int): Int = when {
 
 private fun formatSettingsHour(hour: Int): String =
     String.format(Locale.US, "%02d:00", hour.coerceIn(0, 23))
+
+private fun localizedRegionAndDistrictTitle(languageTag: String): String = when (languageTag) {
+    "en" -> "My region & district"
+    "ru" -> "Мой регион и район"
+    else -> "Мій регіон і район"
+}
+
+private fun localizedChangeActionLabel(languageTag: String): String = when (languageTag) {
+    "en" -> "Change"
+    "ru" -> "Изменить"
+    else -> "Змінити"
+}
+
+private fun localizedAiuOfficialSourceLabel(languageTag: String): String = when (languageTag) {
+    "en" -> "alerts.in.ua (official API)"
+    "ru" -> "alerts.in.ua (официальный API)"
+    else -> "alerts.in.ua (офіційний API)"
+}
+
+private fun localizedAppTitle(languageTag: String): String = when (languageTag) {
+    "en" -> "Tysha"
+    else -> "Тиша"
+}

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import ua.rienquunreve.tysha.BuildConfig
 import ua.rienquunreve.tysha.domain.model.ThemeMode
 import ua.rienquunreve.tysha.domain.model.UkraineRegions
 import java.io.IOException
@@ -29,13 +30,15 @@ data class AppSettings(
     val dynamicColors: Boolean = false,
     val watchedRegionIds: Set<String> = setOf(UkraineRegions.DEFAULT_REGION_ID),
     val primaryRegionId: String = UkraineRegions.DEFAULT_REGION_ID,
+    val primaryDistrict: String = "",
+    val onboardingCompleted: Boolean = false,
     val notificationsEnabled: Boolean = true,
     val quietNightMode: Boolean = true,
     val nightStartHour: Int = 23,
     val nightEndHour: Int = 7,
     val loudForPrimaryAtNight: Boolean = false,
     val demoMode: Boolean = false,
-    val alertsInUaToken: String = "",
+    val alertsInUaToken: String = BuildConfig.ALERTS_IN_UA_TOKEN.trim(),
     val pollIntervalMinutes: Int = 15
 )
 
@@ -44,7 +47,7 @@ class SettingsRepository(
 ) {
     constructor(context: Context) : this(context.applicationContext.tyshaSettingsDataStore)
 
-    private val cachedTokenRef = AtomicReference<String?>(null)
+    private val cachedTokenRef = AtomicReference<String?>(BuildConfig.ALERTS_IN_UA_TOKEN.trim())
 
     val settings: Flow<AppSettings> = dataStore.data
         .catch { cause ->
@@ -80,12 +83,32 @@ class SettingsRepository(
         val validId = regionId.takeIf { UkraineRegions.findById(it) != null }
             ?: UkraineRegions.DEFAULT_REGION_ID
         dataStore.edit { prefs ->
+            val previousPrimary = prefs[Keys.PRIMARY_REGION_ID]
             val currentWatched = prefs[Keys.WATCHED_REGION_IDS].orEmpty()
                 .filter { UkraineRegions.findById(it) != null }
                 .toMutableSet()
             currentWatched.add(validId)
             prefs[Keys.PRIMARY_REGION_ID] = validId
+            if (previousPrimary != validId) {
+                prefs[Keys.PRIMARY_DISTRICT] = ""
+            }
             prefs[Keys.WATCHED_REGION_IDS] = currentWatched
+        }
+    }
+
+    suspend fun completeOnboarding(regionId: String, district: String) {
+        val validId = regionId.takeIf { UkraineRegions.findById(it) != null }
+            ?: UkraineRegions.DEFAULT_REGION_ID
+        val cleanedDistrict = district.trim()
+        dataStore.edit { prefs ->
+            val currentWatched = prefs[Keys.WATCHED_REGION_IDS].orEmpty()
+                .filter { UkraineRegions.findById(it) != null }
+                .toMutableSet()
+            currentWatched.add(validId)
+            prefs[Keys.PRIMARY_REGION_ID] = validId
+            prefs[Keys.PRIMARY_DISTRICT] = cleanedDistrict
+            prefs[Keys.WATCHED_REGION_IDS] = currentWatched
+            prefs[Keys.ONBOARDING_COMPLETED] = true
         }
     }
 
@@ -186,6 +209,8 @@ class SettingsRepository(
         prefs[Keys.DYNAMIC_COLORS] = value.dynamicColors
         prefs[Keys.WATCHED_REGION_IDS] = watched
         prefs[Keys.PRIMARY_REGION_ID] = primary
+        prefs[Keys.PRIMARY_DISTRICT] = value.primaryDistrict.trim()
+        prefs[Keys.ONBOARDING_COMPLETED] = value.onboardingCompleted
         prefs[Keys.NOTIFICATIONS_ENABLED] = value.notificationsEnabled
         prefs[Keys.QUIET_NIGHT_MODE] = value.quietNightMode
         prefs[Keys.NIGHT_START_HOUR] = value.nightStartHour.coerceIn(0, 23)
@@ -215,13 +240,15 @@ class SettingsRepository(
             dynamicColors = this[Keys.DYNAMIC_COLORS] ?: false,
             watchedRegionIds = watched,
             primaryRegionId = primary,
+            primaryDistrict = this[Keys.PRIMARY_DISTRICT].orEmpty().trim(),
+            onboardingCompleted = this[Keys.ONBOARDING_COMPLETED] ?: false,
             notificationsEnabled = this[Keys.NOTIFICATIONS_ENABLED] ?: true,
             quietNightMode = this[Keys.QUIET_NIGHT_MODE] ?: true,
             nightStartHour = (this[Keys.NIGHT_START_HOUR] ?: 23).coerceIn(0, 23),
             nightEndHour = (this[Keys.NIGHT_END_HOUR] ?: 7).coerceIn(0, 23),
             loudForPrimaryAtNight = this[Keys.LOUD_FOR_PRIMARY_AT_NIGHT] ?: false,
             demoMode = this[Keys.DEMO_MODE] ?: false,
-            alertsInUaToken = this[Keys.ALERTS_IN_UA_TOKEN].orEmpty(),
+            alertsInUaToken = BuildConfig.ALERTS_IN_UA_TOKEN.trim(),
             pollIntervalMinutes = (this[Keys.POLL_INTERVAL_MINUTES] ?: 15)
                 .coerceIn(MIN_POLL_INTERVAL_MINUTES, MAX_POLL_INTERVAL_MINUTES)
         )
@@ -232,6 +259,8 @@ class SettingsRepository(
         val DYNAMIC_COLORS = booleanPreferencesKey("dynamic_colors")
         val WATCHED_REGION_IDS = stringSetPreferencesKey("watched_region_ids")
         val PRIMARY_REGION_ID = stringPreferencesKey("primary_region_id")
+        val PRIMARY_DISTRICT = stringPreferencesKey("primary_district")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val QUIET_NIGHT_MODE = booleanPreferencesKey("quiet_night_mode")
         val NIGHT_START_HOUR = intPreferencesKey("night_start_hour")

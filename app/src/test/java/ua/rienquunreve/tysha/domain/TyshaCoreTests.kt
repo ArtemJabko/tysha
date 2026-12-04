@@ -68,9 +68,10 @@ class UbillingAlertsProviderTest {
         assertThat(snapshot.fetchedAtMs).isEqualTo(fixedNowMs)
         assertThat(snapshot.sourceName).isEqualTo("Vadym Klymenko API (default)")
         assertThat(snapshot.statuses).hasSize(UkraineRegions.all.size)
-        assertThat(snapshot.activeCount).isEqualTo(13)
+        // 13 alerted entries in Ubilling states + Crimea mirrored from Sevastopol
+        assertThat(snapshot.activeCount).isEqualTo(14)
         assertThat(snapshot.partialCount).isEqualTo(0)
-        assertThat(snapshot.alertedCount).isEqualTo(13)
+        assertThat(snapshot.alertedCount).isEqualTo(14)
 
         for (regionId in mappedIds) {
             assertThat(snapshot.statusFor(regionId).changedAtMs).isNotNull()
@@ -92,8 +93,27 @@ class UbillingAlertsProviderTest {
         assertThat(snapshot.statusFor("kharkiv").state).isEqualTo(AlertState.ACTIVE)
 
         val crimea = snapshot.statusFor("crimea")
+        assertThat(crimea.state).isEqualTo(AlertState.ACTIVE)
+        assertThat(crimea.changedAtMs).isEqualTo(kyivEpochMs(2022, 12, 11, 0, 22, 0))
+    }
+
+    @Test
+    fun parsesUbillingResponse_preservesExplicitCrimeaWhenPresent() {
+        val payload = """
+            {
+              "source": "ubilling",
+              "states": {
+                "Севастополь": {"alertnow": true, "changed": "2026-12-04 10:00:00"},
+                "Автономна Республіка Крим": {"alertnow": false, "changed": "2026-12-04 12:30:00"}
+              }
+            }
+        """.trimIndent()
+
+        val snapshot = UbillingAlertsProvider.parseResponse(payload)
+        assertThat(snapshot.statusFor("sevastopol").state).isEqualTo(AlertState.ACTIVE)
+        val crimea = snapshot.statusFor("crimea")
         assertThat(crimea.state).isEqualTo(AlertState.CLEAR)
-        assertThat(crimea.changedAtMs).isNull()
+        assertThat(crimea.changedAtMs).isEqualTo(kyivEpochMs(2026, 12, 4, 12, 30, 0))
     }
 
     @Test
@@ -309,7 +329,7 @@ class UbillingAlertsProviderTest {
             assertThat(recorded.path).isEqualTo("/aerialalerts/")
             assertThat(recorded.getHeader("User-Agent")).isEqualTo(UbillingAlertsProvider.USER_AGENT)
             assertThat(recorded.getHeader("Accept")).isEqualTo("application/json")
-            assertThat(snapshot.activeCount).isEqualTo(13)
+            assertThat(snapshot.activeCount).isEqualTo(14)
             assertThat(snapshot.statuses).hasSize(UkraineRegions.all.size)
         } finally {
             server.shutdown()
