@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Tysha" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#B77A60</item>
+        <item name="colorPrimaryDark">#AC765D</item>
+        <item name="colorAccent">#9CA77E</item>
+        <item name="android:windowBackground">#FAF5EB</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App identity -->
+    <string name="app_name">Тиша</string>
+
+    <!-- Bottom navigation -->
+    <string name="tysha_nav_map">Карта</string>
+    <string name="tysha_nav_stats">Статистика</string>
+    <string name="tysha_nav_settings">Налаштування</string>
+
+    <!-- Common actions & errors -->
+    <string name="tysha_action_save">Зберегти</string>
+    <string name="tysha_action_clear">Очистити</string>
+    <string name="tysha_action_cancel">Скасувати</string>
+    <string name="tysha_action_done">Готово</string>
+    <string name="tysha_action_retry">Повторити</string>
+    <string name="tysha_error_refresh_failed">Не вдалося оновити дані. Перевірте з’єднання.</string>
+
+    <!-- Duration & threat labels -->
+    <string name="tysha_duration_just_now">щойно</string>
+    <string name="tysha_duration_minutes">%1$d хв</string>
+    <string name="tysha_duration_hours">%1$d год</string>
+    <string name="tysha_duration_hours_minutes">%1$d год %2$d хв</string>
+    <string name="tysha_threat_air_raid">Повітряна тривога</string>
+    <string name="tysha_threat_artillery">Загроза артобстрілу</string>
+    <string name="tysha_threat_urban_fights">Вуличні бої</string>
+    <string name="tysha_threat_chemical">Хімічна загроза</string>
+    <string name="tysha_threat_nuclear">Радіаційна загроза</string>
+    <string name="tysha_threat_unknown">Загроза</string>
+
+    <!-- Map & Dashboard -->
+    <string name="tysha_map_content_description">Інтерактивна карта повітряних тривог України</string>
+    <string name="tysha_map_loading">Завантаження карти України…</string>
+    <string name="tysha_map_title">Карта України</string>
+    <string name="tysha_map_tap_hint">Торкніться області або міста на карті, щоб переглянути деталі</string>
+    <string name="tysha_updated_at">Оновлено о %1$s</string>
+    <string name="tysha_legend_clear">Тихо</string>
+    <string name="tysha_legend_partial">Частково</string>
+    <string name="tysha_legend_active">Тривога</string>
+    <string name="tysha_status_loading">Оновлення даних…</string>
+    <string name="tysha_status_calm_in_region">Тихо — %1$s</string>
+    <string name="tysha_status_partial_duration">Часткова тривога · %1$s</string>
+    <string name="tysha_status_partial_in_region">Часткова тривога — %1$s</string>
+    <string name="tysha_status_alert_duration">Тривога · %1$s</string>
+    <string name="tysha_status_alert_in_region">Тривога — %1$s</string>
+    <string name="tysha_regions_alerted_count">Тривога: %1$d з %2$d</string>
+    <string name="tysha_quiet_night_badge">Тиха ніч</string>
+    <string name="tysha_refresh_cd">Оновити статус тривог</string>
+    <string name="tysha_selected_region_label">Обраний регіон</string>
+    <string name="tysha_alert_state_clear">Тихо</string>
+    <string name="tysha_alert_state_partial">Часткова тривога</string>
+    <string name="tysha_alert_state_active">Повітряна тривога</string>
+    <string name="tysha_calm_since_duration">Тихо вже %1$s (з %2$s)</string>
+    <string name="tysha_alert_since_duration">Триває %1$s (з %2$s)</string>
+    <string name="tysha_time_unknown">Час останньої зміни невідомий</string>
+    <string name="tysha_watch_action">Стежити</string>
+    <string name="tysha_watching_action">У моїх</string>
+    <string name="tysha_toggle_watch_cd">Перемкнути відстеження для %1$s</string>
+    <string name="tysha_my_regions_title">Мої регіони</string>
+    <string name="tysha_my_regions_empty">Оберіть область на карті та натисніть «Стежити», щоб закріпити її тут.</string>
+    <string name="tysha_region_clear_duration">Тихо · %1$s</string>
+    <string name="tysha_source_current">Джерело: %1$s</string>
+    <string name="tysha_source_attribution">Дані тривог: ubilling.net.ua / alerts.in.ua. Орієнтуйтесь на офіційні канали ДСНС та сигнали тривоги.</string>
+
+    <!-- Sleep & Stats -->
+    <string name="tysha_stats_title">Сон і статистика</string>
+    <string name="tysha_demo_badge">Демо</string>
+    <string name="tysha_stats_period_7d">7 днів</string>
+    <string name="tysha_stats_period_30d">30 днів</string>
+    <string name="tysha_stats_sleep_card_title">Нічні тривоги (%1$s–%2$s)</string>
+    <string name="tysha_stats_sleep_subtitle">Час тривог у години вашого сну</string>
+    <string name="tysha_stats_night_share">%1$d%% від усього часу тривог припало на ніч</string>
+    <string name="tysha_stats_calm_nights">За обраний період ночі були спокійними</string>
+    <string name="tysha_stats_metric_total">Усього</string>
+    <string name="tysha_stats_metric_count">Тривог</string>
+    <string name="tysha_stats_metric_longest">Найдовша</string>
+    <string name="tysha_stats_chart_title">Тривоги по днях</string>
+    <string name="tysha_stats_legend_total">Усього</string>
+    <string name="tysha_stats_legend_night">Нічні</string>
+    <string name="tysha_stats_chart_day_detail">%1$s · усього %2$s · вночі %3$s</string>
+    <string name="tysha_stats_chart_all_clear">Жодної зафіксованої тривоги за цей період — бажаємо й надалі тихих днів і ночей.</string>
+    <string name="tysha_stats_history_title">Історія тривог</string>
+    <string name="tysha_stats_history_empty_title">Історія поки порожня</string>
+    <string name="tysha_stats_history_empty_body">Тиша локально зберігає переходи тривог у відстежуваних регіонах. Увімкніть демо-режим у налаштуваннях, щоб переглянути приклад.</string>
+    <string name="tysha_stats_ongoing">триває</string>
+    <string name="tysha_stats_night_tag">Ніч</string>
+
+    <!-- Settings -->
+    <string name="tysha_settings_title">Налаштування</string>
+    <string name="tysha_settings_section_appearance">Оформлення та мова</string>
+    <string name="tysha_settings_theme_title">Тема</string>
+    <string name="tysha_settings_theme_system">Системна</string>
+    <string name="tysha_settings_theme_light">Світла</string>
+    <string name="tysha_settings_theme_night">Нічна</string>
+    <string name="tysha_settings_dynamic_colors_title">Динамічні кольори</string>
+    <string name="tysha_settings_dynamic_colors_desc">Адаптувати палітру до шпалер (Material You, Android 12+)</string>
+    <string name="tysha_settings_language_title">Мова інтерфейсу</string>
+    <string name="tysha_settings_lang_uk">Українська</string>
+    <string name="tysha_settings_lang_en">English</string>
+    <string name="tysha_settings_lang_ru">Русский</string>
+    <string name="tysha_settings_section_regions">Регіони</string>
+    <string name="tysha_settings_primary_region_title">Основний регіон</string>
+    <string name="tysha_settings_watched_regions_title">Відстежувані регіони</string>
+    <string name="tysha_settings_watched_count">Обрано: %1$d</string>
+    <string name="tysha_settings_primary_dialog_title">Оберіть основний регіон</string>
+    <string name="tysha_settings_watched_dialog_title">Відстежувані регіони</string>
+    <string name="tysha_settings_watched_min_hint">Потрібно залишити принаймні один регіон.</string>
+    <string name="tysha_settings_primary_badge">Основний</string>
+    <string name="tysha_settings_search_region_placeholder">Пошук області або міста…</string>
+    <string name="tysha_settings_section_notifications">Сповіщення та Тиха ніч</string>
+    <string name="tysha_settings_notifications_title">Сповіщення про тривоги</string>
+    <string name="tysha_settings_notifications_desc">Фонові перевірки та сповіщення про зміни стану</string>
+    <string name="tysha_settings_quiet_night_title">Режим «Тиха ніч»</string>
+    <string name="tysha_settings_quiet_night_desc">Надсилати беззвучні сповіщення під час нічних годин</string>
+    <string name="tysha_settings_night_start">Початок ночі</string>
+    <string name="tysha_settings_night_end">Кінець ночі</string>
+    <string name="tysha_settings_pick_hour_title">Оберіть годину</string>
+    <string name="tysha_settings_loud_primary_title">Гучно для основного вночі</string>
+    <string name="tysha_settings_loud_primary_desc">Завжди сповіщати зі звуком для регіону «%1$s», навіть під час Тихої ночі</string>
+    <string name="tysha_settings_poll_interval_title">Інтервал фонової перевірки</string>
+    <string name="tysha_settings_interval_15m">15 хв</string>
+    <string name="tysha_settings_interval_30m">30 хв</string>
+    <string name="tysha_settings_interval_60m">60 хв</string>
+    <string name="tysha_settings_section_data_source">Джерело даних</string>
+    <string name="tysha_settings_source_active_label">Активне джерело: %1$s</string>
+    <string name="tysha_settings_source_ubilling">ubilling.net.ua (без ключа)</string>
+    <string name="tysha_settings_source_aiu">alerts.in.ua (персональний токен)</string>
+    <string name="tysha_settings_source_demo">Демо (офлайн)</string>
+    <string name="tysha_settings_api_token_title">Токен alerts.in.ua (необов’язково)</string>
+    <string name="tysha_settings_api_token_explanation">За замовчуванням Тиша працює одразу через відкритий API ubilling.net.ua без реєстрації. Якщо ви маєте персональний токен alerts.in.ua, введіть його нижче, щоб отримувати часткові тривоги по громадах і типи загроз.</string>
+    <string name="tysha_settings_diia_transparency_note">Прозорість: отримання персонального токена на devs.alerts.in.ua вимагає верифікації через Дію. Тиша НЕ вимагає цього — без токена застосунок повністю працює через відкритий ubilling.net.ua, а введений токен зберігається лише локально на вашому пристрої.</string>
+    <string name="tysha_settings_api_token_label">Персональний токен</string>
+    <string name="tysha_settings_api_token_placeholder">Вставте токен alerts.in.ua</string>
+    <string name="tysha_settings_api_token_toggle_visibility">Показати або приховати токен</string>
+    <string name="tysha_settings_api_token_get_link">Як отримати токен на devs.alerts.in.ua</string>
+    <string name="tysha_settings_demo_mode_title">Демо-режим (офлайн)</string>
+    <string name="tysha_settings_demo_mode_desc">Показувати приклад активних, часткових та нічних тривог без доступу до мережі</string>
+    <string name="tysha_settings_section_about">Про застосунок</string>
+    <string name="tysha_about_version">Тиша v1.0.0</string>
+    <string name="tysha_about_tagline">Спокійний, відкритий монітор повітряних тривог України з Тихою ніччю та статистикою сну</string>
+    <string name="tysha_about_website_label">Вебсайт</string>
+    <string name="tysha_about_github_label">Вихідний код (GitHub)</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_alerts_normal_name">Повітряні тривоги</string>
+    <string name="notif_channel_alerts_normal_desc">Сповіщення зі звуком і вібрацією про початок тривоги у відстежуваних регіонах</string>
+    <string name="notif_channel_alerts_quiet_night_name">Тиха ніч</string>
+    <string name="notif_channel_alerts_quiet_night_desc">Беззвучні сповіщення без вібрації під час нічних годин</string>
+    <string name="notif_channel_alerts_all_clear_name">Відбій тривоги</string>
+    <string name="notif_channel_alerts_all_clear_desc">Спокійні сповіщення про завершення тривоги</string>
+    <string name="notif_subtext_quiet_night">Тиха ніч</string>
+    <string name="notif_title_alert_active">Тривога — %1$s</string>
+    <string name="notif_title_alert_partial">Часткова тривога — %1$s</string>
+    <string name="notif_title_all_clear">Відбій тривоги — %1$s</string>
+    <string name="notif_body_all_clear">У регіоні знову тихо. Бережіть себе.</string>
+    <string name="notif_threat_air_raid">Повітряна тривога. Пройдіть до найближчого укриття.</string>
+    <string name="notif_threat_artillery">Загроза артобстрілу. Перейдіть у безпечне місце.</string>
+    <string name="notif_threat_urban_fights">Вуличні бої. Залишайтесь в укритті.</string>
+    <string name="notif_threat_chemical">Хімічна загроза. Щільно зачиніть вікна та дотримуйтесь інструкцій ДСНС.</string>
+    <string name="notif_threat_nuclear">Радіаційна загроза. Залишайтесь у приміщенні та стежте за офіційними повідомленнями.</string>
+    <string name="notif_threat_unknown">Оголошено тривогу. Перейдіть у безпечне місце.</string>
+
+    <!-- Home screen widgets -->
+    <string name="widget_small_name">Тиша — Мій регіон</string>
+    <string name="widget_small_description">Компактна картка 2×2 зі статусом основного регіону</string>
+    <string name="widget_medium_name">Тиша — Регіони та країна</string>
+    <string name="widget_medium_description">Картка 4×2 до 3 відстежуваних регіонів та зведення по Україні</string>
+    <string name="widget_status_quiet">Тихо</string>
+    <string name="widget_status_partial">Частково</string>
+    <string name="widget_status_alert">Тривога</string>
+    <string name="widget_status_pending">Оновлення…</string>
+    <string name="widget_tap_to_update">Натисніть, щоб оновити</string>
+    <string name="widget_updated_at">Оновлено %1$s</string>
+    <string name="widget_elapsed_just_now">Триває щойно</string>
+    <string name="widget_elapsed_minutes">Триває %1$d хв</string>
+    <string name="widget_elapsed_hours_minutes">Триває %1$d г %2$d хв</string>
+    <string name="widget_nationwide_quiet">Вся країна тихо</string>
+    <string name="widget_nationwide_alerts">Тривога: %1$d</string>
+    <string name="widget_nationwide_ratio">%1$d з %2$d регіонів</string>
+    <string name="widget_more_regions">+%1$d ще</string>
+    <string name="widget_demo_badge">Демо</string>
+    <string name="widget_icon_description">Значок Тиша</string>
+</resources>

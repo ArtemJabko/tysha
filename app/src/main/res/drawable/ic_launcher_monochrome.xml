@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monochrome shield silhouette with crescent and star cutouts -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M54,26 C61,26 69,28.5 75,32.5 C75.5,32.8 76,33.5 76,34.3 L76,52.5 C76,65.5 66.8,75.8 54.9,80.7 C54.3,81.0 53.7,81.0 53.1,80.7 C41.2,75.8 32,65.5 32,52.5 L32,34.3 C32,33.5 32.5,32.8 33,32.5 C39,28.5 47,26 54,26 Z M52.83,39.00 A13.50,13.50 0 1,0 65.58,57.41 A11.20,11.20 0 0,1 52.83,39.00 Z M61.5,40.7 Q61.5,44.5 65.3,44.5 Q61.5,44.5 61.5,48.3 Q61.5,44.5 57.7,44.5 Q61.5,44.5 61.5,40.7 Z" />
+</vector>

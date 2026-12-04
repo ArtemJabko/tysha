@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App identity -->
+    <string name="app_name">Tysha</string>
+
+    <!-- Bottom navigation -->
+    <string name="tysha_nav_map">Map</string>
+    <string name="tysha_nav_stats">Stats</string>
+    <string name="tysha_nav_settings">Settings</string>
+
+    <!-- Common actions & errors -->
+    <string name="tysha_action_save">Save</string>
+    <string name="tysha_action_clear">Clear</string>
+    <string name="tysha_action_cancel">Cancel</string>
+    <string name="tysha_action_done">Done</string>
+    <string name="tysha_action_retry">Retry</string>
+    <string name="tysha_error_refresh_failed">Could not refresh alerts. Check your connection.</string>
+
+    <!-- Duration & threat labels -->
+    <string name="tysha_duration_just_now">just now</string>
+    <string name="tysha_duration_minutes">%1$d min</string>
+    <string name="tysha_duration_hours">%1$dh</string>
+    <string name="tysha_duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="tysha_threat_air_raid">Air raid</string>
+    <string name="tysha_threat_artillery">Artillery threat</string>
+    <string name="tysha_threat_urban_fights">Urban fighting</string>
+    <string name="tysha_threat_chemical">Chemical threat</string>
+    <string name="tysha_threat_nuclear">Radiation threat</string>
+    <string name="tysha_threat_unknown">Threat</string>
+
+    <!-- Map & Dashboard -->
+    <string name="tysha_map_content_description">Interactive Ukraine air raid alert map</string>
+    <string name="tysha_map_loading">Loading Ukraine map…</string>
+    <string name="tysha_map_title">Map of Ukraine</string>
+    <string name="tysha_map_tap_hint">Tap any oblast or city on the map to inspect details</string>
+    <string name="tysha_updated_at">Updated %1$s</string>
+    <string name="tysha_legend_clear">Quiet</string>
+    <string name="tysha_legend_partial">Partial</string>
+    <string name="tysha_legend_active">Alert</string>
+    <string name="tysha_status_loading">Updating alerts…</string>
+    <string name="tysha_status_calm_in_region">Quiet — %1$s</string>
+    <string name="tysha_status_partial_duration">Partial alert · %1$s</string>
+    <string name="tysha_status_partial_in_region">Partial alert — %1$s</string>
+    <string name="tysha_status_alert_duration">Alert · %1$s</string>
+    <string name="tysha_status_alert_in_region">Alert — %1$s</string>
+    <string name="tysha_regions_alerted_count">Alerted: %1$d of %2$d</string>
+    <string name="tysha_quiet_night_badge">Quiet Night</string>
+    <string name="tysha_refresh_cd">Refresh alert status</string>
+    <string name="tysha_selected_region_label">Selected region</string>
+    <string name="tysha_alert_state_clear">Quiet</string>
+    <string name="tysha_alert_state_partial">Partial alert</string>
+    <string name="tysha_alert_state_active">Air raid alert</string>
+    <string name="tysha_calm_since_duration">Quiet for %1$s (since %2$s)</string>
+    <string name="tysha_alert_since_duration">Active for %1$s (since %2$s)</string>
+    <string name="tysha_time_unknown">Last change time unavailable</string>
+    <string name="tysha_watch_action">Watch</string>
+    <string name="tysha_watching_action">Watching</string>
+    <string name="tysha_toggle_watch_cd">Toggle watch for %1$s</string>
+    <string name="tysha_my_regions_title">My regions</string>
+    <string name="tysha_my_regions_empty">Tap any region on the map and press Watch to pin it here.</string>
+    <string name="tysha_region_clear_duration">Quiet · %1$s</string>
+    <string name="tysha_source_current">Source: %1$s</string>
+    <string name="tysha_source_attribution">Alert data: ubilling.net.ua / alerts.in.ua. Always follow official emergency sirens and guidance.</string>
+
+    <!-- Sleep & Stats -->
+    <string name="tysha_stats_title">Sleep &amp; Stats</string>
+    <string name="tysha_demo_badge">Demo</string>
+    <string name="tysha_stats_period_7d">7 days</string>
+    <string name="tysha_stats_period_30d">30 days</string>
+    <string name="tysha_stats_sleep_card_title">Night alerts (%1$s–%2$s)</string>
+    <string name="tysha_stats_sleep_subtitle">Alert time overlapping your sleep window</string>
+    <string name="tysha_stats_night_share">%1$d%% of total alert time happened at night</string>
+    <string name="tysha_stats_calm_nights">Nights have been calm in this period</string>
+    <string name="tysha_stats_metric_total">Total</string>
+    <string name="tysha_stats_metric_count">Alerts</string>
+    <string name="tysha_stats_metric_longest">Longest</string>
+    <string name="tysha_stats_chart_title">Daily alerts</string>
+    <string name="tysha_stats_legend_total">Total</string>
+    <string name="tysha_stats_legend_night">Night</string>
+    <string name="tysha_stats_chart_day_detail">%1$s · total %2$s · night %3$s</string>
+    <string name="tysha_stats_chart_all_clear">No recorded alerts in this period — wishing you continued calm days and nights.</string>
+    <string name="tysha_stats_history_title">Alert history</string>
+    <string name="tysha_stats_history_empty_title">No recorded alerts yet</string>
+    <string name="tysha_stats_history_empty_body">Tysha records alert transitions locally for your watched regions. Enable Demo mode in Settings to preview sample sleep stats.</string>
+    <string name="tysha_stats_ongoing">ongoing</string>
+    <string name="tysha_stats_night_tag">Night</string>
+
+    <!-- Settings -->
+    <string name="tysha_settings_title">Settings</string>
+    <string name="tysha_settings_section_appearance">Appearance &amp; Language</string>
+    <string name="tysha_settings_theme_title">Theme</string>
+    <string name="tysha_settings_theme_system">System</string>
+    <string name="tysha_settings_theme_light">Light</string>
+    <string name="tysha_settings_theme_night">Night</string>
+    <string name="tysha_settings_dynamic_colors_title">Dynamic colors</string>
+    <string name="tysha_settings_dynamic_colors_desc">Adapt surfaces to your wallpaper (Material You, Android 12+)</string>
+    <string name="tysha_settings_language_title">App language</string>
+    <string name="tysha_settings_lang_uk">Українська</string>
+    <string name="tysha_settings_lang_en">English</string>
+    <string name="tysha_settings_lang_ru">Русский</string>
+    <string name="tysha_settings_section_regions">Regions</string>
+    <string name="tysha_settings_primary_region_title">Primary region</string>
+    <string name="tysha_settings_watched_regions_title">Watched regions</string>
+    <string name="tysha_settings_watched_count">Selected: %1$d</string>
+    <string name="tysha_settings_primary_dialog_title">Choose primary region</string>
+    <string name="tysha_settings_watched_dialog_title">Watched regions</string>
+    <string name="tysha_settings_watched_min_hint">At least one region must remain watched.</string>
+    <string name="tysha_settings_primary_badge">Primary</string>
+    <string name="tysha_settings_search_region_placeholder">Search oblast or city…</string>
+    <string name="tysha_settings_section_notifications">Notifications &amp; Quiet Night</string>
+    <string name="tysha_settings_notifications_title">Alert notifications</string>
+    <string name="tysha_settings_notifications_desc">Background checks and status change notifications</string>
+    <string name="tysha_settings_quiet_night_title">Quiet Night mode</string>
+    <string name="tysha_settings_quiet_night_desc">Deliver silent notifications during night hours</string>
+    <string name="tysha_settings_night_start">Night starts</string>
+    <string name="tysha_settings_night_end">Night ends</string>
+    <string name="tysha_settings_pick_hour_title">Pick hour</string>
+    <string name="tysha_settings_loud_primary_title">Loud for primary at night</string>
+    <string name="tysha_settings_loud_primary_desc">Always play sound for %1$s even during Quiet Night</string>
+    <string name="tysha_settings_poll_interval_title">Background sync interval</string>
+    <string name="tysha_settings_interval_15m">15 min</string>
+    <string name="tysha_settings_interval_30m">30 min</string>
+    <string name="tysha_settings_interval_60m">60 min</string>
+    <string name="tysha_settings_section_data_source">Data source</string>
+    <string name="tysha_settings_source_active_label">Active source: %1$s</string>
+    <string name="tysha_settings_source_ubilling">ubilling.net.ua (no key needed)</string>
+    <string name="tysha_settings_source_aiu">alerts.in.ua (personal token)</string>
+    <string name="tysha_settings_source_demo">Demo (offline)</string>
+    <string name="tysha_settings_api_token_title">alerts.in.ua API token (optional)</string>
+    <string name="tysha_settings_api_token_explanation">By default, Tysha works immediately via the open ubilling.net.ua API with no sign-in required. If you have a personal alerts.in.ua token, paste it below to unlock partial hromada alerts and threat types.</string>
+    <string name="tysha_settings_diia_transparency_note">Transparency note: requesting a personal token at devs.alerts.in.ua requires Diia verification. Tysha does NOT require this — without a token it works fully via open ubilling.net.ua, and any token you enter stays strictly local on your device.</string>
+    <string name="tysha_settings_api_token_label">Personal token</string>
+    <string name="tysha_settings_api_token_placeholder">Paste alerts.in.ua token</string>
+    <string name="tysha_settings_api_token_toggle_visibility">Show or hide token</string>
+    <string name="tysha_settings_api_token_get_link">Get a token at devs.alerts.in.ua</string>
+    <string name="tysha_settings_demo_mode_title">Demo mode (offline)</string>
+    <string name="tysha_settings_demo_mode_desc">Preview sample active, partial, and night alert data offline</string>
+    <string name="tysha_settings_section_about">About</string>
+    <string name="tysha_about_version">Tysha v1.0.0</string>
+    <string name="tysha_about_tagline">Calm, open-source Ukraine air raid alert monitor with Quiet Night mode and sleep stats</string>
+    <string name="tysha_about_website_label">Website</string>
+    <string name="tysha_about_github_label">Source code (GitHub)</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_alerts_normal_name">Air Raid Alerts</string>
+    <string name="notif_channel_alerts_normal_desc">Sound and vibration notifications when an alert begins in watched regions</string>
+    <string name="notif_channel_alerts_quiet_night_name">Quiet Night</string>
+    <string name="notif_channel_alerts_quiet_night_desc">Silent notifications without vibration during quiet night hours</string>
+    <string name="notif_channel_alerts_all_clear_name">All Clear</string>
+    <string name="notif_channel_alerts_all_clear_desc">Calm notifications when an alert ends</string>
+    <string name="notif_subtext_quiet_night">Quiet Night</string>
+    <string name="notif_title_alert_active">Alert — %1$s</string>
+    <string name="notif_title_alert_partial">Partial alert — %1$s</string>
+    <string name="notif_title_all_clear">All clear — %1$s</string>
+    <string name="notif_body_all_clear">Your region is quiet again. Stay safe.</string>
+    <string name="notif_threat_air_raid">Air raid alert. Move to the nearest shelter.</string>
+    <string name="notif_threat_artillery">Artillery threat. Move to a safe shelter.</string>
+    <string name="notif_threat_urban_fights">Urban fighting reported. Stay in shelter.</string>
+    <string name="notif_threat_chemical">Chemical threat. Seal windows and follow official guidance.</string>
+    <string name="notif_threat_nuclear">Radiation threat. Stay indoors and follow official updates.</string>
+    <string name="notif_threat_unknown">Alert active. Move to a safe location.</string>
+
+    <!-- Home screen widgets -->
+    <string name="widget_small_name">Tysha — Primary Region</string>
+    <string name="widget_small_description">Compact 2×2 card with your primary region status</string>
+    <string name="widget_medium_name">Tysha — Regions &amp; Ukraine</string>
+    <string name="widget_medium_description">4×2 card for up to 3 watched regions and nationwide alert count</string>
+    <string name="widget_status_quiet">Quiet</string>
+    <string name="widget_status_partial">Partial</string>
+    <string name="widget_status_alert">Alert</string>
+    <string name="widget_status_pending">Updating…</string>
+    <string name="widget_tap_to_update">Tap to update</string>
+    <string name="widget_updated_at">Updated %1$s</string>
+    <string name="widget_elapsed_just_now">Started just now</string>
+    <string name="widget_elapsed_minutes">Active %1$d min</string>
+    <string name="widget_elapsed_hours_minutes">Active %1$dh %2$dm</string>
+    <string name="widget_nationwide_quiet">All quiet</string>
+    <string name="widget_nationwide_alerts">Alerts: %1$d</string>
+    <string name="widget_nationwide_ratio">%1$d of %2$d regions</string>
+    <string name="widget_more_regions">+%1$d more</string>
+    <string name="widget_demo_badge">Demo</string>
+    <string name="widget_icon_description">Tysha emblem</string>
+</resources>

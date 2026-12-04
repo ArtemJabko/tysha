@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Warm pastel paper base -->
+    <path
+        android:fillColor="#FAF5EB"
+        android:pathData="M0,0h108v108h-108z" />
+
+    <!-- Soft warm sand paper wave in lower section -->
+    <path
+        android:fillColor="#F2E8D9"
+        android:pathData="M0,66 C26,56 54,74 82,64 C94,60 102,56 108,54 L108,108 L0,108 Z" />
+
+    <!-- Subtle warm peach-tape upper highlight -->
+    <path
+        android:fillAlpha="0.22"
+        android:fillColor="#ECD5AA"
+        android:pathData="M0,0 L74,0 C58,20 34,32 0,36 Z" />
+
+    <!-- Gentle centered paper halo behind emblem -->
+    <path
+        android:fillAlpha="0.65"
+        android:fillColor="#FFFCF8"
+        android:pathData="M54,18 A36,36 0 1,0 54,90 A36,36 0 1,0 54,18 Z" />
+</vector>
