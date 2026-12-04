@@ -2,16 +2,22 @@ package ua.rienquunreve.tysha.data.repo
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import ua.rienquunreve.tysha.BuildConfig
 import ua.rienquunreve.tysha.data.db.AlertHistoryEntity
 import ua.rienquunreve.tysha.data.db.AlertsDao
 import ua.rienquunreve.tysha.data.db.CachedStatusEntity
 import ua.rienquunreve.tysha.data.prefs.AppSettings
 import ua.rienquunreve.tysha.data.prefs.SettingsRepository
+import ua.rienquunreve.tysha.data.provider.AlertsInUaProvider
 import ua.rienquunreve.tysha.data.provider.AlertsProvider
 import ua.rienquunreve.tysha.data.provider.DemoAlertsProvider
+import ua.rienquunreve.tysha.data.provider.KpszsuFeedProvider
 import ua.rienquunreve.tysha.domain.model.AlertHistoryEvent
 import ua.rienquunreve.tysha.domain.model.AlertState
 import ua.rienquunreve.tysha.domain.model.AlertsSnapshot
@@ -20,7 +26,9 @@ import ua.rienquunreve.tysha.domain.model.SleepAlertStats
 import ua.rienquunreve.tysha.domain.model.ThreatType
 import ua.rienquunreve.tysha.domain.model.UkraineRegions
 import ua.rienquunreve.tysha.domain.stats.AlertStatsCalculator
+import ua.rienquunreve.tysha.domain.threats.*
 import java.time.Instant
+import kotlin.math.abs
 
 data class RegionAlertTransition(
     val regionId: String,
@@ -53,10 +61,16 @@ class AlertsRepository(
     private val settingsRepository: SettingsRepository,
     private val ubillingProvider: AlertsProvider,
     private val alertsInUaProvider: AlertsProvider,
+    private val kpszsuProvider: KpszsuFeedProvider,
     private val demoProvider: DemoAlertsProvider = DemoAlertsProvider(),
     private val clockMs: () -> Long = System::currentTimeMillis
 ) {
     private val refreshMutex = Mutex()
+    private val _threatsFlow = MutableStateFlow<KpszsuFeedResult?>(null)
+    val threatsFlow: StateFlow<KpszsuFeedResult?> = _threatsFlow.asStateFlow()
+
+    val allHistoryFlow: Flow<List<AlertHistoryEvent>>
+        get() = observeAllHistory()
 
     fun observeCachedSnapshot(): Flow<AlertsSnapshot?> =
         combine(dao.observeCachedStatuses(), settingsRepository.settings) { cached, settings ->
@@ -191,6 +205,74 @@ class AlertsRepository(
             ).take(limit)
         } else {
             dao.getRecentHistoryForRegion(regionId, limit).map { it.toDomain() }
+        }
+    }
+
+    fun observeAllHistory(limit: Int = 200): Flow<List<AlertHistoryEvent>> =
+        combine(dao.observeAllHistory(limit), settingsRepository.settings) { entities, settings ->
+            if (settings.demoMode) {
+                val nowMs = clockMs()
+                settings.watchedRegionIds
+                    .flatMap { regionId ->
+                        demoProvider.generateDemoHistory(
+                            regionId = regionId,
+                            days = 14,
+                            nowMs = nowMs
+                        )
+                    }
+                    .sortedByDescending { it.startedAtMs }
+                    .take(limit)
+            } else {
+                entities.map { it.toDomain() }
+            }
+        }
+
+    suspend fun refreshThreats(demoMode: Boolean): KpszsuFeedResult? {
+        val now = clockMs()
+        return try {
+            val result = if (demoMode) {
+                kpszsuProvider.demoResult(now)
+            } else {
+                kpszsuProvider.fetch(now)
+            }
+            _threatsFlow.value = result
+            result
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    suspend fun syncRemoteHistoryIfAvailable(regionId: String) {
+        if (BuildConfig.ALERTS_IN_UA_TOKEN.isBlank()) return
+        if (settingsRepository.current().demoMode) return
+        val region = UkraineRegions.findById(regionId) ?: return
+        val provider = alertsInUaProvider as? AlertsInUaProvider ?: return
+
+        val remoteEvents = provider.fetchHistoryMonth(region)
+        if (remoteEvents.isEmpty()) return
+
+        val existingStarts = dao.getHistoryForRegion(regionId)
+            .mapTo(ArrayList()) { it.startedAtMs }
+        val toInsert = ArrayList<AlertHistoryEntity>()
+        for (event in remoteEvents) {
+            val isDuplicate = existingStarts.any { abs(it - event.startedAtMs) <= 60_000L }
+            if (!isDuplicate) {
+                existingStarts.add(event.startedAtMs)
+                toInsert.add(
+                    AlertHistoryEntity(
+                        id = 0L,
+                        regionId = regionId,
+                        startedAtMs = event.startedAtMs,
+                        endedAtMs = event.endedAtMs,
+                        threatType = event.threatType.name
+                    )
+                )
+            }
+        }
+        if (toInsert.isNotEmpty()) {
+            dao.insertHistoryEvents(toInsert)
         }
     }
 

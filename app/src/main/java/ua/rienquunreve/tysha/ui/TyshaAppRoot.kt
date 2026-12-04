@@ -57,6 +57,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ua.rienquunreve.tysha.R
 import ua.rienquunreve.tysha.domain.model.ThemeMode
+import ua.rienquunreve.tysha.domain.threats.AirTargetMarker
+import ua.rienquunreve.tysha.ui.screens.AlertHistoryScreen
 import ua.rienquunreve.tysha.ui.screens.MapDashboardScreen
 import ua.rienquunreve.tysha.ui.screens.SettingsScreen
 import ua.rienquunreve.tysha.ui.screens.StatsHistoryScreen
@@ -112,10 +114,14 @@ fun TyshaAppRoot(
     onDemoModeChange: (Boolean) -> Unit,
     onClearError: () -> Unit,
     modifier: Modifier = Modifier,
-    onCompleteOnboarding: (String, String) -> Unit = { _, _ -> }
+    onCompleteOnboarding: (String, String) -> Unit = { _, _ -> },
+    onToggleTargets: () -> Unit = {},
+    onSelectTarget: (AirTargetMarker?) -> Unit = {},
+    onSelectHistoryRegionFilter: (String?) -> Unit = {}
 ) {
     val colors = TyshaTheme.colors
     var showLocationPicker by rememberSaveable { mutableStateOf(false) }
+    var showHistoryOverlay by rememberSaveable { mutableStateOf(false) }
 
     if (!uiState.settingsLoaded) {
         Box(
@@ -299,7 +305,13 @@ fun TyshaAppRoot(
                     onToggleWatch = onToggleWatchedRegion,
                     onRefresh = onRefresh,
                     primaryRegionId = uiState.settings.primaryRegionId,
-                    primaryDistrict = uiState.primaryDistrict
+                    primaryDistrict = uiState.primaryDistrict,
+                    targets = uiState.activeTargets,
+                    showTargets = uiState.showTargets,
+                    selectedTargetId = uiState.selectedTargetId,
+                    onToggleTargets = onToggleTargets,
+                    onSelectTarget = onSelectTarget,
+                    onOpenHistory = { showHistoryOverlay = true }
                 )
             }
 
@@ -328,6 +340,19 @@ fun TyshaAppRoot(
             }
         }
     }
+
+        if (showHistoryOverlay) {
+            AlertHistoryScreen(
+                historyEvents = uiState.allHistoryEvents,
+                airForcePosts = uiState.airForcePosts,
+                watchedRegionIds = uiState.settings.watchedRegionIds,
+                selectedRegionFilterId = uiState.historyRegionFilterId,
+                isRefreshing = uiState.isRefreshing,
+                onSelectRegionFilter = onSelectHistoryRegionFilter,
+                onRefresh = onRefresh,
+                onBack = { showHistoryOverlay = false }
+            )
+        }
 
         if (showLocationPicker) {
             TyshaOnboardingScreen(

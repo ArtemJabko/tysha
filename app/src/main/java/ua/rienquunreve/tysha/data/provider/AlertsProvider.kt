@@ -19,6 +19,7 @@ import ua.rienquunreve.tysha.domain.model.AlertState
 import ua.rienquunreve.tysha.domain.model.AlertsSnapshot
 import ua.rienquunreve.tysha.domain.model.RegionAlertStatus
 import ua.rienquunreve.tysha.domain.model.ThreatType
+import ua.rienquunreve.tysha.domain.model.UaRegion
 import ua.rienquunreve.tysha.domain.model.UkraineRegions
 import ua.rienquunreve.tysha.domain.stats.AlertStatsCalculator
 import java.io.IOException
@@ -256,6 +257,43 @@ class AlertsInUaProvider(
     fun parseResponse(json: String, nowMs: Long = clockMs()): AlertsSnapshot =
         Companion.parseResponse(json, nowMs)
 
+    suspend fun fetchHistoryMonth(region: UaRegion): List<AlertHistoryEvent> =
+        withContext(Dispatchers.IO) {
+            val token = tokenProvider().trim()
+            if (token.isEmpty()) {
+                return@withContext emptyList()
+            }
+
+            val url = buildHistoryMonthUrl(baseUrl, region.aiuUid)
+            val request = Request.Builder()
+                .url(url)
+                .header("User-Agent", UbillingAlertsProvider.USER_AGENT)
+                .header("Authorization", "Bearer $token")
+                .header("Accept", "application/json")
+                .get()
+                .build()
+
+            try {
+                client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        return@withContext emptyList()
+                    }
+                    val body = response.body?.string()
+                    if (body.isNullOrBlank()) {
+                        return@withContext emptyList()
+                    }
+                    Companion.parseHistoryResponse(body, region.id)
+                }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                emptyList()
+            }
+        }
+
+    fun parseHistoryResponse(json: String, regionId: String): List<AlertHistoryEvent> =
+        Companion.parseHistoryResponse(json, regionId)
+
     private class RegionAccumulator {
         var hasFullAlert: Boolean = false
         var threatType: ThreatType = ThreatType.UNKNOWN
@@ -388,6 +426,55 @@ class AlertsInUaProvider(
                 sourceName = "alerts.in.ua",
                 statuses = statusMap
             )
+        }
+
+        fun parseHistoryResponse(json: String, regionId: String): List<AlertHistoryEvent> {
+            val trimmed = json.trim()
+            if (trimmed.isEmpty()) return emptyList()
+
+            val alerts: List<AiuAlertDto> = try {
+                if (trimmed.startsWith("[")) {
+                    jsonParser.decodeFromString(ListSerializer(AiuAlertDto.serializer()), trimmed)
+                } else {
+                    jsonParser.decodeFromString(AiuAlertsEnvelopeDto.serializer(), trimmed).alerts
+                }
+            } catch (_: Throwable) {
+                return emptyList()
+            }
+
+            val events = ArrayList<AlertHistoryEvent>(alerts.size)
+            for (alert in alerts) {
+                val startedAtMs = parseIsoOrKyivTimestampOrNull(alert.startedAt) ?: continue
+                val rawEndedAtMs = parseIsoOrKyivTimestampOrNull(alert.finishedAt)
+                val endedAtMs = rawEndedAtMs?.let { maxOf(startedAtMs, it) }
+                val threat = if (alert.alertType.isNullOrBlank()) {
+                    ThreatType.AIR_RAID
+                } else {
+                    parseThreatType(alert.alertType)
+                }
+                events += AlertHistoryEvent(
+                    id = 0L,
+                    regionId = regionId,
+                    startedAtMs = startedAtMs,
+                    endedAtMs = endedAtMs,
+                    threatType = threat
+                )
+            }
+            return events.sortedByDescending { it.startedAtMs }
+        }
+
+        internal fun buildHistoryMonthUrl(baseUrl: String, regionUid: Int): String {
+            val path = "/v1/regions/$regionUid/alerts/month_ago.json"
+            val parsed = baseUrl.toHttpUrlOrNull()
+            return if (parsed != null) {
+                parsed.newBuilder()
+                    .encodedPath(path)
+                    .query(null)
+                    .build()
+                    .toString()
+            } else {
+                "https://api.alerts.in.ua$path"
+            }
         }
 
         private fun resolveRegion(

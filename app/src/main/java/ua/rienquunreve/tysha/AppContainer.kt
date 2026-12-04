@@ -8,6 +8,7 @@ import ua.rienquunreve.tysha.data.db.TyshaDatabase
 import ua.rienquunreve.tysha.data.prefs.SettingsRepository
 import ua.rienquunreve.tysha.data.provider.AlertsInUaProvider
 import ua.rienquunreve.tysha.data.provider.DemoAlertsProvider
+import ua.rienquunreve.tysha.data.provider.KpszsuFeedProvider
 import ua.rienquunreve.tysha.data.provider.UbillingAlertsProvider
 import ua.rienquunreve.tysha.data.repo.AlertsRepository
 import ua.rienquunreve.tysha.domain.map.MapPolygonData
@@ -53,12 +54,17 @@ class AppContainer(context: Context) {
         DemoAlertsProvider()
     }
 
+    val kpszsuProvider: KpszsuFeedProvider by lazy {
+        KpszsuFeedProvider(client = httpClient)
+    }
+
     val alertsRepository: AlertsRepository by lazy {
         AlertsRepository(
             dao = alertsDao,
             settingsRepository = settingsRepository,
             ubillingProvider = ubillingProvider,
             alertsInUaProvider = alertsInUaProvider,
+            kpszsuProvider = kpszsuProvider,
             demoProvider = demoProvider
         )
     }

@@ -31,6 +31,9 @@ import ua.rienquunreve.tysha.domain.model.ThemeMode
 import ua.rienquunreve.tysha.domain.model.UaRegion
 import ua.rienquunreve.tysha.domain.model.UkraineRegions
 import ua.rienquunreve.tysha.domain.stats.AlertStatsCalculator
+import ua.rienquunreve.tysha.domain.threats.AirForcePost
+import ua.rienquunreve.tysha.domain.threats.AirTargetMarker
+import ua.rienquunreve.tysha.domain.threats.KpszsuFeedResult
 import java.util.concurrent.atomic.AtomicInteger
 
 data class TyshaUiState(
@@ -51,9 +54,19 @@ data class TyshaUiState(
         dailyMinutes = emptyList()
     ),
     val recentHistory: List<AlertHistoryEvent> = emptyList(),
+    val allHistoryEvents: List<AlertHistoryEvent> = emptyList(),
+    val threats: KpszsuFeedResult? = null,
+    val showTargets: Boolean = true,
+    val selectedTargetId: String? = null,
+    val historyRegionFilterId: String? = null,
     val isRefreshing: Boolean = false,
     val errorMessage: String? = null
 ) {
+    val activeTargets: List<AirTargetMarker>
+        get() = threats?.activeTargets.orEmpty()
+
+    val airForcePosts: List<AirForcePost>
+        get() = threats?.recentPosts.orEmpty()
     val selectedRegion: UaRegion
         get() = UkraineRegions.findById(selectedRegionId)
             ?: UkraineRegions.findById(settings.primaryRegionId)
@@ -108,13 +121,19 @@ class TyshaViewModel(
         val selectedRegionId: String,
         val statsPeriodDays: Int,
         val isRefreshing: Boolean,
-        val errorMessage: String?
+        val errorMessage: String?,
+        val showTargets: Boolean,
+        val selectedTargetId: String?,
+        val historyRegionFilterId: String?
     )
 
     private val _explicitSelectedRegionId = MutableStateFlow<String?>(null)
     private val _statsPeriodDays = MutableStateFlow(TyshaUiState.DEFAULT_STATS_PERIOD_DAYS)
     private val _isRefreshing = MutableStateFlow(false)
     private val _errorMessage = MutableStateFlow<String?>(null)
+    private val _showTargets = MutableStateFlow(true)
+    private val _selectedTargetId = MutableStateFlow<String?>(null)
+    private val _historyRegionFilterId = MutableStateFlow<String?>(null)
 
     private val refreshCounter = AtomicInteger(0)
     private var refreshJob: Job? = null
@@ -144,25 +163,46 @@ class TyshaViewModel(
         }
 
     private val metaFlow: Flow<UiMetaState> = combine(
-        effectiveSelectedRegionIdFlow,
-        _statsPeriodDays,
-        _isRefreshing,
-        _errorMessage
-    ) { selectedRegionId, periodDays, isRefreshing, errorMessage ->
+        combine(
+            effectiveSelectedRegionIdFlow,
+            _statsPeriodDays,
+            _isRefreshing,
+            _errorMessage
+        ) { selectedRegionId, periodDays, isRefreshing, errorMessage ->
+            arrayOf<Any?>(selectedRegionId, periodDays, isRefreshing, errorMessage)
+        },
+        combine(_showTargets, _selectedTargetId, _historyRegionFilterId) { show, selTarget, histFilter ->
+            Triple(show, selTarget, histFilter)
+        }
+    ) { base, extras ->
         UiMetaState(
-            selectedRegionId = selectedRegionId,
-            statsPeriodDays = periodDays,
-            isRefreshing = isRefreshing,
-            errorMessage = errorMessage
+            selectedRegionId = base[0] as String,
+            statsPeriodDays = base[1] as Int,
+            isRefreshing = base[2] as Boolean,
+            errorMessage = base[3] as String?,
+            showTargets = extras.first,
+            selectedTargetId = extras.second,
+            historyRegionFilterId = extras.third
         )
+    }
+
+    private val feedAndHistoryFlow: Flow<Pair<KpszsuFeedResult?, List<AlertHistoryEvent>>> = combine(
+        alertsRepository.threatsFlow,
+        alertsRepository.allHistoryFlow
+    ) { threats, allHistory ->
+        threats to allHistory
     }
 
     val uiState: StateFlow<TyshaUiState> = combine(
         alertsRepository.observeCachedSnapshot(),
         settingsRepository.settings,
         statsAndHistoryFlow,
-        metaFlow
-    ) { snapshot, settings, (stats, recentHistory), meta ->
+        metaFlow,
+        feedAndHistoryFlow
+    ) { snapshot, settings, (stats, recentHistory), meta, (threats, allHistory) ->
+        val validSelectedTargetId = meta.selectedTargetId?.takeIf { id ->
+            threats?.activeTargets?.any { it.id == id } == true
+        }
         TyshaUiState(
             mapData = mapData,
             snapshot = snapshot,
@@ -173,6 +213,11 @@ class TyshaViewModel(
             statsPeriodDays = meta.statsPeriodDays,
             stats = stats,
             recentHistory = recentHistory,
+            allHistoryEvents = allHistory,
+            threats = threats,
+            showTargets = meta.showTargets,
+            selectedTargetId = validSelectedTargetId,
+            historyRegionFilterId = meta.historyRegionFilterId,
             isRefreshing = meta.isRefreshing,
             errorMessage = meta.errorMessage
         )
@@ -295,6 +340,22 @@ class TyshaViewModel(
         _errorMessage.value = null
     }
 
+    fun toggleShowTargets() {
+        val next = !_showTargets.value
+        _showTargets.value = next
+        if (!next) {
+            _selectedTargetId.value = null
+        }
+    }
+
+    fun selectTarget(target: AirTargetMarker?) {
+        _selectedTargetId.value = target?.id
+    }
+
+    fun setHistoryRegionFilter(regionId: String?) {
+        _historyRegionFilterId.value = regionId
+    }
+
     private fun launchRefresh(cancelExisting: Boolean) {
         if (cancelExisting) {
             refreshJob?.cancel()
@@ -303,8 +364,11 @@ class TyshaViewModel(
             refreshCounter.incrementAndGet()
             _isRefreshing.value = true
             try {
+                val currentSettings = settingsRepository.current()
                 val result = alertsRepository.refresh(fallbackToCache = true)
                 _errorMessage.value = result.errorMessage
+                alertsRepository.refreshThreats(demoMode = currentSettings.demoMode)
+                alertsRepository.syncRemoteHistoryIfAvailable(currentSettings.primaryRegionId)
                 onSnapshotRefreshed?.invoke()
             } catch (ce: CancellationException) {
                 throw ce

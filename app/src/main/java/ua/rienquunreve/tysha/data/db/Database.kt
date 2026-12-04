@@ -145,6 +145,12 @@ interface AlertsDao {
     @Query("SELECT * FROM alert_history ORDER BY startedAtMs DESC LIMIT :limit")
     suspend fun getRecentHistoryAll(limit: Int = 100): List<AlertHistoryEntity>
 
+    @Query("SELECT * FROM alert_history ORDER BY startedAtMs DESC LIMIT :limit")
+    fun observeAllHistory(limit: Int = 200): Flow<List<AlertHistoryEntity>>
+
+    @Query("SELECT * FROM alert_history WHERE regionId = :regionId ORDER BY startedAtMs DESC")
+    suspend fun getHistoryForRegion(regionId: String): List<AlertHistoryEntity>
+
     @Query("DELETE FROM alert_history WHERE endedAtMs IS NOT NULL AND endedAtMs < :olderThanMs")
     suspend fun pruneHistoryOlderThan(olderThanMs: Long)
 

@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -31,6 +32,7 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,6 +70,7 @@ import ua.rienquunreve.tysha.domain.model.RegionAlertStatus
 import ua.rienquunreve.tysha.domain.model.ThreatType
 import ua.rienquunreve.tysha.domain.model.UaRegion
 import ua.rienquunreve.tysha.domain.model.UkraineRegions
+import ua.rienquunreve.tysha.domain.threats.AirTargetMarker
 import ua.rienquunreve.tysha.ui.components.UkraineMapCanvas
 import ua.rienquunreve.tysha.ui.components.tyshaMapRegionFillColor
 import ua.rienquunreve.tysha.ui.theme.TyshaExtendedColors
@@ -127,7 +130,13 @@ fun MapDashboardScreen(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     primaryRegionId: String = UkraineRegions.DEFAULT_REGION_ID,
-    primaryDistrict: String = ""
+    primaryDistrict: String = "",
+    targets: List<AirTargetMarker> = emptyList(),
+    showTargets: Boolean = true,
+    selectedTargetId: String? = null,
+    onToggleTargets: () -> Unit = {},
+    onSelectTarget: (AirTargetMarker?) -> Unit = {},
+    onOpenHistory: () -> Unit = {}
 ) {
     val tyshaColors = TyshaTheme.colors
     val pullToRefreshState = rememberPullToRefreshState()
@@ -222,7 +231,14 @@ fun MapDashboardScreen(
                     snapshot = snapshot,
                     selectedRegionId = resolvedSelectedId,
                     watchedRegionIds = watchedRegionIds,
-                    onSelectRegion = onSelectRegion
+                    onSelectRegion = onSelectRegion,
+                    targets = targets,
+                    showTargets = showTargets,
+                    selectedTargetId = selectedTargetId,
+                    onToggleTargets = onToggleTargets,
+                    onSelectTarget = onSelectTarget,
+                    onOpenHistory = onOpenHistory,
+                    languageTag = languageTag
                 )
             }
 
@@ -467,9 +483,27 @@ private fun UkraineMapCard(
     snapshot: AlertsSnapshot?,
     selectedRegionId: String,
     watchedRegionIds: Set<String>,
-    onSelectRegion: (String) -> Unit
+    onSelectRegion: (String) -> Unit,
+    targets: List<AirTargetMarker> = emptyList(),
+    showTargets: Boolean = true,
+    selectedTargetId: String? = null,
+    onToggleTargets: () -> Unit = {},
+    onSelectTarget: (AirTargetMarker?) -> Unit = {},
+    onOpenHistory: () -> Unit = {},
+    languageTag: String = "uk"
 ) {
     val tyshaColors = TyshaTheme.colors
+    val lang = languageTag.lowercase(Locale.ROOT)
+    val historyLabel = when {
+        lang.startsWith("en") -> "History"
+        lang.startsWith("ru") -> "История"
+        else -> "Історія"
+    }
+    val targetsNote = when {
+        lang.startsWith("en") -> "Approximate air-target directions from public Air Force reports (@kpszsu) · pinch to zoom"
+        lang.startsWith("ru") -> "Ориентировочные направления целей по открытым сводкам ВС ВСУ (@kpszsu) · зум двумя пальцами"
+        else -> "Орієнтовні напрямки цілей за відкритими зведеннями ПС ЗСУ (@kpszsu) · зум двома пальцями"
+    }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -487,22 +521,83 @@ private fun UkraineMapCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
-                    text = stringResource(R.string.tysha_map_title),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = tyshaColors.ink
-                )
-
-                val fetchedAt = snapshot?.fetchedAtMs?.takeIf { it > 0L }
-                if (fetchedAt != null) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(
-                            R.string.tysha_updated_at,
-                            formatClockTime(fetchedAt)
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = tyshaColors.muted
+                        text = stringResource(R.string.tysha_map_title),
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = tyshaColors.ink
                     )
+                    val fetchedAt = snapshot?.fetchedAtMs?.takeIf { it > 0L }
+                    if (fetchedAt != null) {
+                        Text(
+                            text = stringResource(
+                                R.string.tysha_updated_at,
+                                formatClockTime(fetchedAt)
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = tyshaColors.muted
+                        )
+                    }
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        onClick = onOpenHistory,
+                        shape = RoundedCornerShape(12.dp),
+                        color = tyshaColors.softSurface,
+                        border = BorderStroke(1.dp, tyshaColors.hairline)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.History,
+                                contentDescription = historyLabel,
+                                tint = tyshaColors.ink,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = historyLabel,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                color = tyshaColors.ink
+                            )
+                        }
+                    }
+
+                    Surface(
+                        onClick = onToggleTargets,
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (showTargets) tyshaColors.alertTerracottaSoft else tyshaColors.softSurface,
+                        border = BorderStroke(
+                            1.dp,
+                            if (showTargets) tyshaColors.alertTerracotta else tyshaColors.hairline
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.TrackChanges,
+                                contentDescription = "@kpszsu",
+                                tint = if (showTargets) tyshaColors.alertTerracottaInk else tyshaColors.muted,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            if (targets.isNotEmpty()) {
+                                Text(
+                                    text = targets.size.toString(),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = if (showTargets) tyshaColors.alertTerracottaInk else tyshaColors.muted
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -514,6 +609,10 @@ private fun UkraineMapCard(
                 selectedRegionId = selectedRegionId,
                 watchedIds = watchedRegionIds,
                 onSelectRegion = onSelectRegion,
+                targets = targets,
+                showTargets = showTargets,
+                selectedTargetId = selectedTargetId,
+                onSelectTarget = onSelectTarget,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -546,7 +645,7 @@ private fun UkraineMapCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = stringResource(R.string.tysha_map_tap_hint),
+                text = targetsNote,
                 style = MaterialTheme.typography.bodySmall,
                 color = tyshaColors.muted
             )

@@ -55,8 +55,8 @@ android {
         applicationId = "ua.rienquunreve.tysha"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         buildConfigField("String", "ALERTS_IN_UA_TOKEN", "\"$escapedAlertsInUaToken\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
